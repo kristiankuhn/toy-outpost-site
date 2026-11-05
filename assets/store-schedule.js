@@ -21,6 +21,9 @@
         '2026-06-14': {
             event: 'Maryland Trading Card Expo',
         },
+        '2026-11-06': {
+            event: 'Maryland Toy Expo prep',
+        },
         '2026-11-07': {
             event: 'Maryland Toy Expo',
         },
