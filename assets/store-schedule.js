@@ -2,7 +2,12 @@
     'use strict';
 
     var TZ = 'America/New_York';
-    var DAY_SCHEDULE = {
+    /** Eastern date when Monday–Tuesday holiday hours end and the usual week returns. */
+    var REGULAR_HOURS_FROM = '2026-12-25';
+    /** Eastern date when the holiday-hours notice comes down. Christmas Day stays listed through that day. */
+    var HOLIDAY_NOTICE_UNTIL = '2026-12-26';
+    var HOLIDAY_WEEKDAY_LABEL = '12pm – 8pm';
+    var REGULAR_DAY_SCHEDULE = {
         0: [[12 * 60, 18 * 60]],
         1: [],
         2: [],
@@ -11,24 +16,25 @@
         5: [[12 * 60, 20 * 60]],
         6: [[12 * 60, 20 * 60]],
     };
+    var HOLIDAY_DAY_SCHEDULE = {
+        0: [[12 * 60, 18 * 60]],
+        1: [[12 * 60, 20 * 60]],
+        2: [[12 * 60, 20 * 60]],
+        3: [[12 * 60, 20 * 60]],
+        4: [[12 * 60, 20 * 60]],
+        5: [[12 * 60, 20 * 60]],
+        6: [[12 * 60, 20 * 60]],
+    };
+
+    function dayScheduleFor(date) {
+        return easternDateKey(date) < REGULAR_HOURS_FROM ? HOLIDAY_DAY_SCHEDULE : REGULAR_DAY_SCHEDULE;
+    }
     var CLOSED_DATE_OVERRIDES = {
-        '2026-04-25': {
-            event: 'Dominion Toy Con',
+        '2026-12-20': {
+            event: 'a company event',
         },
-        '2026-06-13': {
-            event: 'Maryland Toy Expo',
-        },
-        '2026-06-14': {
-            event: 'Maryland Trading Card Expo',
-        },
-        '2026-11-06': {
-            event: 'Maryland Toy Expo prep',
-        },
-        '2026-11-07': {
-            event: 'Maryland Toy Expo',
-        },
-        '2026-11-08': {
-            event: 'Maryland Trading Card Expo',
+        '2026-12-25': {
+            event: 'Christmas',
         },
     };
 
@@ -42,9 +48,16 @@
      * teaser only mention an entry when its date is the next occurrence of that weekday
      * on or after today Eastern (see overrideForUpcomingCalendarWeekday); after that
      * date passes, the UI moves on to the following week automatically. Open/closed logic
-     * below still consults this map for any calendar day.
+     * below still consults this map for any calendar day. A full-day closure in
+     * CLOSED_DATE_OVERRIDES is noted the same way when that date is the next
+     * occurrence of its weekday.
      */
-    var OPEN_DATE_OVERRIDES = {};
+    var OPEN_DATE_OVERRIDES = {
+        '2026-12-24': {
+            description: 'Christmas Eve',
+            ranges: [[12 * 60, 15 * 60]],
+        },
+    };
 
     var WEEKDAY_TO_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
@@ -130,6 +143,22 @@
         return { calendarKey: nk, ranges: ov.ranges, description: ov.description };
     }
 
+    function closureForUpcomingCalendarWeekday(now, weekdayIdx) {
+        var startKey = easternDateKey(now);
+        var nk = nextCalendarKeyWeekdayOnOrAfter(startKey, weekdayIdx);
+        if (!nk || !CLOSED_DATE_OVERRIDES[nk]) return null;
+        var entry = CLOSED_DATE_OVERRIDES[nk];
+        var event = entry && typeof entry.event === 'string' ? entry.event.trim() : '';
+        return { calendarKey: nk, closed: true, description: event };
+    }
+
+    function upcomingHoursException(now, weekdayIdx) {
+        return (
+            overrideForUpcomingCalendarWeekday(now, weekdayIdx) ||
+            closureForUpcomingCalendarWeekday(now, weekdayIdx)
+        );
+    }
+
     function formatScheduleMinutes12h(totalMin) {
         var h = Math.floor(totalMin / 60);
         var m = totalMin % 60;
@@ -170,11 +199,12 @@
 
     function buildHoursNoteMarkup(info) {
         var descSuffix = info.description ? ' (' + escapeHtml(info.description) + ')' : '';
+        var detail = info.closed ? 'Closed' : escapeHtml(formatRangesLabel(info.ranges));
         return (
             '<br /><strong>' +
             escapeHtml(formatCalendarShort(info.calendarKey)) +
             ':</strong> ' +
-            escapeHtml(formatRangesLabel(info.ranges)) +
+            detail +
             descSuffix
         );
     }
@@ -192,7 +222,7 @@
         var key = easternDateKey(date);
         if (CLOSED_DATE_OVERRIDES[key]) return false;
         var openOv = openDateOverride(date);
-        var ranges = openOv ? openOv.ranges : DAY_SCHEDULE[ep.day] || [];
+        var ranges = openOv ? openOv.ranges : dayScheduleFor(date)[ep.day] || [];
         for (var r = 0; r < ranges.length; r++) {
             if (ep.minutes >= ranges[r][0] && ep.minutes < ranges[r][1]) return true;
         }
@@ -243,7 +273,7 @@
             mainEl.textContent = 'Open now';
             var epOpen = easternParts(now);
             var openOv = openDateOverride(now);
-            var ranges = openOv ? openOv.ranges : DAY_SCHEDULE[epOpen.day] || [];
+            var ranges = openOv ? openOv.ranges : dayScheduleFor(now)[epOpen.day] || [];
             var until = currentRangeEndMinutes(epOpen, ranges);
             var untilLine = until != null ? 'Open until ' + formatScheduleMinutes12h(until) : '';
             if (openOv && openOv.description) {
@@ -303,7 +333,7 @@
         setNoteEl('hours-note-wd-345', '');
 
         for (var w = 0; w <= 6; w++) {
-            var info = overrideForUpcomingCalendarWeekday(now, w);
+            var info = upcomingHoursException(now, w);
             var elId = 'hours-note-wd-' + w;
             if (document.getElementById(elId)) {
                 setNoteEl(elId, info ? buildHoursNoteMarkup(info) : '');
@@ -312,7 +342,7 @@
 
         var chunk = [];
         for (var j = 3; j <= 5; j++) {
-            var inf = overrideForUpcomingCalendarWeekday(now, j);
+            var inf = upcomingHoursException(now, j);
             if (inf) chunk.push(buildHoursNoteMarkup(inf));
         }
         setNoteEl('hours-note-wd-345', chunk.join(''));
@@ -327,15 +357,17 @@
         var now = new Date();
         var lines = [];
         for (var wd = 0; wd <= 6; wd++) {
-            var info = overrideForUpcomingCalendarWeekday(now, wd);
+            var info = upcomingHoursException(now, wd);
             if (!info) continue;
             var desc = info.description ? ' (' + escapeHtml(info.description) + ')' : '';
+            var detail = info.closed
+                ? 'closed' + desc
+                : 'open ' + escapeHtml(formatRangesLabel(info.ranges)) + desc;
             lines.push(
                 '<strong>' +
                     escapeHtml(formatCalendarShort(info.calendarKey)) +
-                    ':</strong> open ' +
-                    escapeHtml(formatRangesLabel(info.ranges)) +
-                    desc +
+                    ':</strong> ' +
+                    detail +
                     '.'
             );
         }
@@ -357,13 +389,46 @@
         visitEl.innerHTML = prefix + ' Upcoming exceptions: ' + lines.join(' ');
     }
 
+    function setWeekdayHoursCell(weekdayIdx, label, closed) {
+        var note = document.getElementById('hours-note-wd-' + weekdayIdx);
+        if (!note || !note.parentNode) return;
+        var td = note.parentNode;
+        if (closed) td.classList.add('closed');
+        else td.classList.remove('closed');
+        var textNode = null;
+        for (var i = 0; i < td.childNodes.length; i++) {
+            if (td.childNodes[i].nodeType === 3) {
+                textNode = td.childNodes[i];
+                break;
+            }
+        }
+        if (!textNode) {
+            td.insertBefore(document.createTextNode(label), td.firstChild);
+            return;
+        }
+        textNode.nodeValue = label;
+    }
+
+    function updateSeasonalHoursDisplay(now) {
+        var key = easternDateKey(now);
+        var holidayWeek = key < REGULAR_HOURS_FROM;
+        setWeekdayHoursCell(1, holidayWeek ? HOLIDAY_WEEKDAY_LABEL : 'Closed', !holidayWeek);
+        setWeekdayHoursCell(2, holidayWeek ? HOLIDAY_WEEKDAY_LABEL : 'Closed', !holidayWeek);
+        var blocks = document.querySelectorAll('[aria-label="Holiday hours"]');
+        for (var i = 0; i < blocks.length; i++) blocks[i].hidden = !(key < HOLIDAY_NOTICE_UNTIL);
+    }
+
     function refreshScheduleUi() {
+        var now = new Date();
+        updateSeasonalHoursDisplay(now);
         updateStoreStatus();
         updateHoursTableOverrides();
         updateVisitHoursTeaser();
     }
 
     function bootstrap() {
+        var now = new Date();
+        updateSeasonalHoursDisplay(now);
         updateHoursTableOverrides();
         updateVisitHoursTeaser();
         if (document.getElementById('store-status')) {
@@ -374,11 +439,13 @@
             });
         } else {
             setInterval(function () {
+                updateSeasonalHoursDisplay(new Date());
                 updateHoursTableOverrides();
                 updateVisitHoursTeaser();
             }, 60 * 1000);
             document.addEventListener('visibilitychange', function () {
                 if (!document.hidden) {
+                    updateSeasonalHoursDisplay(new Date());
                     updateHoursTableOverrides();
                     updateVisitHoursTeaser();
                 }

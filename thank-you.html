@@ -406,6 +406,30 @@
         .hours-table td { text-align: right; padding: 0.25rem 0; }
         .hours-table .closed { color: #c9a882; font-style: italic; }
         .hours-note { color: rgba(212, 163, 115, 0.88); font-size: 0.82rem; }
+        .special-closures {
+            margin-top: 0.85rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid rgba(212, 163, 115, 0.25);
+            text-align: left;
+        }
+        .special-closures-title {
+            display: block;
+            margin-bottom: 0.45rem;
+            font-family: 'Rustique', 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--rust);
+        }
+        .special-closures-list { margin: 0; padding: 0; list-style: none; }
+        .special-closures-list li {
+            margin: 0.3rem 0;
+            color: #c9a882;
+            font-style: italic;
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }
         .visually-hidden {
             position: absolute;
             width: 1px;
@@ -591,6 +615,14 @@
                     <tr><th scope="row">Sunday</th><td>12pm – 6pm<span id="hours-note-wd-0" class="hours-note" hidden></span></td></tr>
                 </tbody>
             </table>
+            <div class="special-closures" aria-label="Holiday hours" hidden>
+                <span class="special-closures-title">Holiday hours</span>
+                <ul class="special-closures-list">
+                    <li>Dec 20 - Closed for a company event</li>
+                    <li>Dec 24 - Christmas Eve, close at 3pm</li>
+                    <li>Dec 25 - Closed for Christmas</li>
+                </ul>
+            </div>
         </div>
         <div class="page-actions">
             <a class="btn btn-primary" href="/visit.html">Get Directions</a>

@@ -63,6 +63,35 @@
                 "dayOfWeek": "Sunday",
                 "opens": "12:00",
                 "closes": "18:00"
+            },
+            {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Monday", "Tuesday"],
+                "opens": "12:00",
+                "closes": "20:00",
+                "validFrom": "2026-11-30",
+                "validThrough": "2026-12-24"
+            },
+            {
+                "@type": "OpeningHoursSpecification",
+                "validFrom": "2026-12-20",
+                "validThrough": "2026-12-20",
+                "opens": "00:00",
+                "closes": "00:00"
+            },
+            {
+                "@type": "OpeningHoursSpecification",
+                "validFrom": "2026-12-24",
+                "validThrough": "2026-12-24",
+                "opens": "12:00",
+                "closes": "15:00"
+            },
+            {
+                "@type": "OpeningHoursSpecification",
+                "validFrom": "2026-12-25",
+                "validThrough": "2026-12-25",
+                "opens": "00:00",
+                "closes": "00:00"
             }
         ]
     }
@@ -486,12 +515,6 @@
             font-style: italic;
             font-size: clamp(0.85rem, 1.8vw, 0.95rem);
         }
-        .special-closures-list a {
-            color: inherit;
-            text-decoration: underline;
-            text-underline-offset: 0.14em;
-        }
-        .special-closures-list a:hover { color: var(--dust); }
         .visit-hours-teaser {
             margin-top: 0.85rem;
             font-size: clamp(0.86rem, 1.85vw, 0.96rem);
@@ -926,15 +949,12 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <div class="special-closures" aria-label="Special closure event dates">
-                            <span class="special-closures-title">Special closures - Events</span>
+                        <div class="special-closures" aria-label="Holiday hours" hidden>
+                            <span class="special-closures-title">Holiday hours</span>
                             <ul class="special-closures-list">
-                                <li><a href="https://www.dominiontoycon.com" target="_blank" rel="noopener noreferrer">Apr 25 - Dominion Toy Con</a></li>
-                                <li><a href="https://www.marylandtoyexpo.com" target="_blank" rel="noopener noreferrer">Jun 13 - Maryland Toy Expo</a></li>
-                                <li><a href="https://www.marylandtradingcardexpo.com" target="_blank" rel="noopener noreferrer">Jun 14 - Maryland Trading Card Expo</a></li>
-                                <li><a href="https://www.marylandtoyexpo.com" target="_blank" rel="noopener noreferrer">Nov 6 - Maryland Toy Expo prep</a></li>
-                                <li><a href="https://www.marylandtoyexpo.com" target="_blank" rel="noopener noreferrer">Nov 7 - Maryland Toy Expo</a></li>
-                                <li><a href="https://www.marylandtradingcardexpo.com" target="_blank" rel="noopener noreferrer">Nov 8 - Maryland Trading Card Expo</a></li>
+                                <li>Dec 20 - Closed for a company event</li>
+                                <li>Dec 24 - Christmas Eve, close at 3pm</li>
+                                <li>Dec 25 - Closed for Christmas</li>
                             </ul>
                         </div>
                         <p id="visit-hours-teaser" class="visit-hours-teaser"></p>

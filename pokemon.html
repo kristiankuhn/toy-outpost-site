@@ -58,6 +58,35 @@
                 "dayOfWeek": "Sunday",
                 "opens": "12:00",
                 "closes": "18:00"
+            },
+            {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Monday", "Tuesday"],
+                "opens": "12:00",
+                "closes": "20:00",
+                "validFrom": "2026-11-30",
+                "validThrough": "2026-12-24"
+            },
+            {
+                "@type": "OpeningHoursSpecification",
+                "validFrom": "2026-12-20",
+                "validThrough": "2026-12-20",
+                "opens": "00:00",
+                "closes": "00:00"
+            },
+            {
+                "@type": "OpeningHoursSpecification",
+                "validFrom": "2026-12-24",
+                "validThrough": "2026-12-24",
+                "opens": "12:00",
+                "closes": "15:00"
+            },
+            {
+                "@type": "OpeningHoursSpecification",
+                "validFrom": "2026-12-25",
+                "validThrough": "2026-12-25",
+                "opens": "00:00",
+                "closes": "00:00"
             }
         ]
     }
@@ -516,6 +545,34 @@
             color: rgba(212, 163, 115, 0.88);
             font-size: clamp(0.82rem, 1.75vw, 0.9rem);
         }
+        .special-closures {
+            margin-top: 0.85rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid rgba(212, 163, 115, 0.25);
+            text-align: left;
+        }
+        .special-closures-title {
+            display: block;
+            margin-bottom: 0.45rem;
+            font-family: 'Rustique', 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--rust);
+        }
+        .special-closures-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .special-closures-list li {
+            margin: 0.3rem 0;
+            color: #c9a882;
+            font-style: italic;
+            font-size: clamp(0.85rem, 1.8vw, 0.95rem);
+            line-height: 1.45;
+        }
         .visit-actions { margin-top: 1rem; }
 
         .reviews { margin-top: 2rem; }
@@ -854,6 +911,14 @@
                                 </tr>
                             </tbody>
                         </table>
+                        <div class="special-closures" aria-label="Holiday hours" hidden>
+                            <span class="special-closures-title">Holiday hours</span>
+                            <ul class="special-closures-list">
+                                <li>Dec 20 - Closed for a company event</li>
+                                <li>Dec 24 - Christmas Eve, close at 3pm</li>
+                                <li>Dec 25 - Closed for Christmas</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
                 <div class="reviews" aria-labelledby="reviews-heading">
