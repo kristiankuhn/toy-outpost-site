@@ -4,8 +4,8 @@
     var TZ = 'America/New_York';
     /** Eastern date when Monday–Tuesday holiday hours end and the usual week returns. */
     var REGULAR_HOURS_FROM = '2026-12-25';
-    /** Eastern date when the holiday-hours notice comes down. Christmas Day stays listed through that day. */
-    var HOLIDAY_NOTICE_UNTIL = '2026-12-26';
+    /** Eastern date when the holiday-hours notice comes down. New Year's Eve stays listed through that day. */
+    var HOLIDAY_NOTICE_UNTIL = '2027-01-01';
     var HOLIDAY_WEEKDAY_LABEL = '12pm – 8pm';
     var REGULAR_DAY_SCHEDULE = {
         0: [[12 * 60, 18 * 60]],
@@ -56,6 +56,10 @@
         '2026-12-24': {
             description: 'Christmas Eve',
             ranges: [[12 * 60, 15 * 60]],
+        },
+        '2026-12-31': {
+            description: "New Year's Eve",
+            ranges: [[12 * 60, 17 * 60]],
         },
     };
 
