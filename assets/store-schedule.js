@@ -30,9 +30,6 @@
         return easternDateKey(date) < REGULAR_HOURS_FROM ? HOLIDAY_DAY_SCHEDULE : REGULAR_DAY_SCHEDULE;
     }
     var CLOSED_DATE_OVERRIDES = {
-        '2026-12-20': {
-            event: 'a company event',
-        },
         '2026-12-25': {
             event: 'Christmas',
         },
@@ -53,6 +50,9 @@
      * occurrence of its weekday.
      */
     var OPEN_DATE_OVERRIDES = {
+        '2026-12-20': {
+            ranges: [[12 * 60, 15 * 60]],
+        },
         '2026-12-24': {
             description: 'Christmas Eve',
             ranges: [[12 * 60, 15 * 60]],
