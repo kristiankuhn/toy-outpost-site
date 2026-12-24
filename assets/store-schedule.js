@@ -3,10 +3,16 @@
 
     var TZ = 'America/New_York';
     /** Eastern date when Monday–Tuesday holiday hours end and the usual week returns. */
-    var REGULAR_HOURS_FROM = '2026-12-25';
+    var REGULAR_HOURS_FROM = '2026-12-23';
+    /** Eastern date when winter closing time starts. Sunday still closes at 6pm. */
+    var WINTER_HOURS_FROM = '2026-12-28';
+    /** Eastern date when winter closing time ends and 8pm returns. US clocks spring forward this day. */
+    var SUMMER_HOURS_FROM = '2027-03-14';
     /** Eastern date when the holiday-hours notice comes down. New Year's Eve stays listed through that day. */
     var HOLIDAY_NOTICE_UNTIL = '2027-01-01';
     var HOLIDAY_WEEKDAY_LABEL = '12pm – 8pm';
+    var LATE_WEEKDAY_LABEL = '12pm – 8pm';
+    var WINTER_WEEKDAY_LABEL = '12pm – 7pm';
     var REGULAR_DAY_SCHEDULE = {
         0: [[12 * 60, 18 * 60]],
         1: [],
@@ -15,6 +21,15 @@
         4: [[12 * 60, 20 * 60]],
         5: [[12 * 60, 20 * 60]],
         6: [[12 * 60, 20 * 60]],
+    };
+    var WINTER_DAY_SCHEDULE = {
+        0: [[12 * 60, 18 * 60]],
+        1: [],
+        2: [],
+        3: [[12 * 60, 19 * 60]],
+        4: [[12 * 60, 19 * 60]],
+        5: [[12 * 60, 19 * 60]],
+        6: [[12 * 60, 19 * 60]],
     };
     var HOLIDAY_DAY_SCHEDULE = {
         0: [[12 * 60, 18 * 60]],
@@ -27,7 +42,10 @@
     };
 
     function dayScheduleFor(date) {
-        return easternDateKey(date) < REGULAR_HOURS_FROM ? HOLIDAY_DAY_SCHEDULE : REGULAR_DAY_SCHEDULE;
+        var key = easternDateKey(date);
+        if (key < REGULAR_HOURS_FROM) return HOLIDAY_DAY_SCHEDULE;
+        if (key >= WINTER_HOURS_FROM && key < SUMMER_HOURS_FROM) return WINTER_DAY_SCHEDULE;
+        return REGULAR_DAY_SCHEDULE;
     }
     var CLOSED_DATE_OVERRIDES = {
         '2026-12-25': {
@@ -59,7 +77,7 @@
         },
         '2026-12-31': {
             description: "New Year's Eve",
-            ranges: [[12 * 60, 17 * 60]],
+            ranges: [[12 * 60, 18 * 60]],
         },
     };
 
@@ -336,6 +354,9 @@
         }
         setNoteEl('hours-note-wd-345', '');
 
+        var holidayList = document.querySelector('[aria-label="Holiday hours"]');
+        if (holidayList && !holidayList.hidden) return;
+
         for (var w = 0; w <= 6; w++) {
             var info = upcomingHoursException(now, w);
             var elId = 'hours-note-wd-' + w;
@@ -393,8 +414,8 @@
         visitEl.innerHTML = prefix + ' Upcoming exceptions: ' + lines.join(' ');
     }
 
-    function setWeekdayHoursCell(weekdayIdx, label, closed) {
-        var note = document.getElementById('hours-note-wd-' + weekdayIdx);
+    function setHoursCellByNoteId(noteId, label, closed) {
+        var note = document.getElementById(noteId);
         if (!note || !note.parentNode) return;
         var td = note.parentNode;
         if (closed) td.classList.add('closed');
@@ -413,13 +434,35 @@
         textNode.nodeValue = label;
     }
 
+    function setWeekdayHoursCell(weekdayIdx, label, closed) {
+        setHoursCellByNoteId('hours-note-wd-' + weekdayIdx, label, closed);
+    }
+
     function updateSeasonalHoursDisplay(now) {
         var key = easternDateKey(now);
         var holidayWeek = key < REGULAR_HOURS_FROM;
+        var winterHours = key >= WINTER_HOURS_FROM && key < SUMMER_HOURS_FROM;
+        var lateLabel = winterHours ? WINTER_WEEKDAY_LABEL : LATE_WEEKDAY_LABEL;
         setWeekdayHoursCell(1, holidayWeek ? HOLIDAY_WEEKDAY_LABEL : 'Closed', !holidayWeek);
         setWeekdayHoursCell(2, holidayWeek ? HOLIDAY_WEEKDAY_LABEL : 'Closed', !holidayWeek);
+        setHoursCellByNoteId('hours-note-wd-345', lateLabel, false);
+        setWeekdayHoursCell(6, lateLabel, false);
+        updateHolidayHoursList(key);
+    }
+
+    function updateHolidayHoursList(todayKey) {
         var blocks = document.querySelectorAll('[aria-label="Holiday hours"]');
-        for (var i = 0; i < blocks.length; i++) blocks[i].hidden = !(key < HOLIDAY_NOTICE_UNTIL);
+        for (var i = 0; i < blocks.length; i++) {
+            var items = blocks[i].querySelectorAll('li[data-date]');
+            var visibleCount = 0;
+            for (var j = 0; j < items.length; j++) {
+                var itemDate = items[j].getAttribute('data-date') || '';
+                var stillCurrent = itemDate >= todayKey;
+                items[j].hidden = !stillCurrent;
+                if (stillCurrent) visibleCount++;
+            }
+            blocks[i].hidden = !(todayKey < HOLIDAY_NOTICE_UNTIL && visibleCount > 0);
+        }
     }
 
     function refreshScheduleUi() {
